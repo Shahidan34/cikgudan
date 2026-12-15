@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | Cikgu Dan</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-box { max-width: 680px; margin: 32px auto; padding: 24px; background: #fff; border-radius: 24px; box-shadow: 0 8px 24px #0b1f4518; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font: inherit; }
+    .btn-primary { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #0b1f45; color: #fff; font-weight: 700; margin-top: 8px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 14px; margin-top: 10px; }
+    .btn-del { background: #dc2626; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background: #eef3fc; color: #0b1f45; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="index.html" class="brand">← Portal Cikgu Dan</a>
+    <p>Panel Pentadbir</p>
+  </header>
+
+  <main style="padding: 16px;">
+    <!-- Skrin Log Masuk -->
+    <section id="loginView" class="admin-box">
+      <h2>Log Masuk Pentadbir</h2>
+      <p style="color:#64748b; margin: 6px 0 16px;">Masukkan kata laluan untuk mengurus Nota, Latihan, dan Video.</p>
+      <div class="field">
+        <label>Kata Laluan Admin</label>
+        <input type="password" id="adminPass" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="loginAdmin()">Masuk ke Dashboard</button>
+    </section>
+
+    <!-- Skrin Dashboard -->
+    <section id="dashView" class="admin-box" hidden>
+      <h2>Tambah Bahan Baharu</h2>
+      <div class="field">
+        <label>Subjek</label>
+        <select id="fSubjek">
+          <option value="bm">Bahasa Melayu (BM)</option>
+          <option value="ask">Asas Sains Komputer (ASK)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tajuk Bab / Topik</label>
+        <input type="text" id="fBab" placeholder="Contoh: Bab 1: Sistem Nombor Perduaan">
+      </div>
+      <div class="field">
+        <label>Jenis Bahan</label>
+        <select id="fJenis">
+          <option value="nota">Nota (PDF / Google Drive)</option>
+          <option value="latihan">Latihan / Kuiz</option>
+          <option value="video">Video Penerangan (YouTube)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tajuk Bahan</label>
+        <input type="text" id="fTajuk" placeholder="Contoh: Nota Ringkas & Contoh Pengiraan">
+      </div>
+      <div class="field">
+        <label>Penerangan Ringkas</label>
+        <input type="text" id="fPenerangan" placeholder="Contoh: Rujukan lengkap untuk ulang kaji Tingkatan 3">
+      </div>
+      <div class="field">
+        <label>Pautan (Google Drive / YouTube)</label>
+        <input type="url" id="fPautan" placeholder="https://...">
+      </div>
+      <button class="btn-primary" id="btnSave" onclick="tambahBahan()">Simpan ke Google Sheets</button>
+
+      <hr style="margin: 28px 0; border: 0; border-top: 1px solid #e2e8f0;">
+      <h3>Senarai Bahan Semasa</h3>
+      <div id="senaraiBahan" style="margin-top: 12px;">Memuatkan data...</div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwMUHXXJp5uwUBFeg-WY3JUxQkBtrcO7St9put66i-CWY_f6cqAn4swIU9tDdtVoGh4vA/exec";
+    let savedPassword = "";
+
+    function loginAdmin() {
+      const pass = document.getElementById("adminPass").value.trim();
+      if (!pass) return alert("Sila masukkan kata laluan.");
+      savedPassword = pass;
+      document.getElementById("loginView").hidden = true;
+      document.getElementById("dashView").hidden = false;
+      muatSenarai();
+    }
+
+    async function muatSenarai() {
+      const box = document.getElementById("senaraiBahan");
+      box.innerHTML = "Memuatkan data...";
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (!json.data || json.data.length === 0) {
+        box.innerHTML = "<p>Tiada bahan direkodkan lagi.</p>";
+        return;
+      }
+      box.innerHTML = json.data.slice().reverse().map(item => `
+        <div class="item-row">
+          <div>
+            <span class="badge">${item.subjek} • ${item.jenis}</span>
+            <div style="font-weight:700; margin-top:4px;">${item.tajuk}</div>
+            <div style="font-size:0.85rem; color:#64748b;">${item.bab}</div>
+          </div>
+          <button class="btn-del" onclick="padamBahan('${item.id}')">Padam</button>
+        </div>
+      `).join("");
+    }
+
+    async function tambahBahan() {
+      const btn = document.getElementById("btnSave");
+      const tarikh = new Date().toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" });
+      const payload = {
+        action: "add",
+        password: savedPassword,
+        subjek: document.getElementById("fSubjek").value,
+        bab: document.getElementById("fBab").value.trim(),
+        jenis: document.getElementById("fJenis").value,
+        tajuk: document.getElementById("fTajuk").value.trim(),
+        penerangan: document.getElementById("fPenerangan").value.trim(),
+        pautan: document.getElementById("fPautan").value.trim(),
+        tarikh: tarikh
+      };
+
+      if (!payload.bab || !payload.tajuk || !payload.pautan) {
+        return alert("Sila lengkapkan Bab, Tajuk Bahan, dan Pautan.");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sedang menyimpan...";
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      alert(result.message);
+
+      btn.disabled = false;
+      btn.textContent = "Simpan ke Google Sheets";
+
+      if (result.status === "ok") {
+        document.getElementById("fTajuk").value = "";
+        document.getElementById("fPenerangan").value = "";
+        document.getElementById("fPautan").value = "";
+        muatSenarai();
+      }
+    }
+
+    async function padamBahan(id) {
+      if (!confirm("Padam bahan ini dari Google Sheets?")) return;
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "delete", password: savedPassword, id: id })
+      });
+      const result = await res.json();
+      alert(result.message);
+      if (result.status === "ok") muatSenarai();
+    }
+  </script>
+</body>
+</html>
