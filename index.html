@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cikgu Dan | Portal Pembelajaran</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dan">
+<header class="top"><a class="brand" href="index.html">Cikgu Dan</a><p>Belajar ikut rentak sendiri.</p></header>
+<main>
+  <section class="hero" aria-label="Pilih ruang">
+    <div class="track" id="track">
+      <article class="slot" data-key="bm" tabindex="0">
+        <div class="art"><i class="stk s1">📖</i><i class="stk s2">✒️</i><img src="assets/bm.webp" alt="Avatar Cikgu Dan memegang buku"></div>
+        <h2>Bahasa Melayu</h2><p>Tatabahasa, penulisan dan sastera.</p>
+      </article>
+      <article class="slot" data-key="dan" tabindex="0">
+        <div class="art"><img src="assets/dan.webp" alt="Muhd Shahidan"></div>
+        <h2>Cikgu Dan</h2><p>Shahidan, guru anda.</p>
+      </article>
+      <article class="slot" data-key="ask" tabindex="0">
+        <div class="art"><i class="stk s1">💻</i><i class="stk s2">🧩</i><img src="assets/ask.webp" alt="Avatar Cikgu Dan memegang komputer riba"></div>
+        <h2>Asas Sains Komputer</h2><p>Algoritma, kod dan komputer.</p>
+      </article>
+    </div>
+  </section>
+  <nav class="tabs" role="tablist" aria-label="Ruang">
+    <button role="tab" data-key="bm">Bahasa Melayu</button>
+    <button role="tab" data-key="dan">Cikgu Dan</button>
+    <button role="tab" data-key="ask">Asas Sains Komputer</button>
+  </nav>
+  <section class="panel">
+    <div id="about">
+      <div class="card profile">
+        <h2>Muhd Shahidan</h2>
+        <p>Hii semua. Saya Cikgu Dan, Guru BM dan Guru IT anda. Jom belajar.</p>
+        <dl>
+          <dt>Bidang</dt><dd>Teknologi Maklumat dan Bahasa Melayu</dd>
+          <dt>Pendidikan</dt><dd>Ijazah Sarjana Muda Pendidikan dengan kepujian (Teknologi Maklumat)</dd>
+          <dt></dt><dd>Universiti Utara Malaysia</dd>
+          <dt>Pengalaman</dt><dd>2024 (SMK Tunku Sulong)</dd>
+          <dt></dt><dd>2026 (SMK Sik)</dd>
+        </dl>
+      </div>
+      <div class="pick">
+        <a class="card sub bm" href="subject.html?s=bm" data-key="bm"><span>📚</span><b>Bahasa Melayu</b>Masuk belajar</a>
+        <a class="card sub ask" href="subject.html?s=ask" data-key="ask"><span>⌨️</span><b>Asas Sains Komputer</b>Masuk belajar</a>
+      </div>
+    </div>
+    <div id="lessons" hidden></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
